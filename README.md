@@ -1,4 +1,4 @@
-# 1sell Connector SDK 0.1.0
+# 1sell Connector SDK 0.1.1
 
 [MIT license](LICENSE)
 
@@ -35,7 +35,7 @@ python -m venv "$OUT/sdk-test"
 "$OUT/sdk-test/bin/python" -m pip wheel --no-index --find-links "$WHEELHOUSE" \
   --no-deps --wheel-dir "$OUT/dist" .
 "$OUT/sdk-test/bin/python" -m pip install --no-index --find-links "$WHEELHOUSE" \
-  --find-links "$OUT/dist" onesell-connector-sdk==0.1.0
+  --find-links "$OUT/dist" onesell-connector-sdk==0.1.1
 "$OUT/sdk-test/bin/python" -m pip check
 "$OUT/sdk-test/bin/python" -m unittest discover -s tests -v
 ```
@@ -75,3 +75,12 @@ Keep queue and data keys separate. The queue key's role is
 Core role for the operations needed. The SDK also exposes the existing Core
 client methods for batch data, order export and import, and signed webhooks.
 Queue submission is performed by an operator and is outside the SDK.
+
+## Install from a release
+
+Download the wheel, source archive (`.tar.gz`) and `SHA256SUMS` from [v0.1.1](https://github.com/msrv-1sell/1sell-connector-sdk/releases/tag/v0.1.1) into an empty directory. Activate a fresh virtual environment and run the commands below there. Installing third-party dependencies requires a package index or a local wheel directory.
+
+```sh
+sha256sum --check SHA256SUMS && python -m pip install ./onesell_connector_sdk-0.1.1-py3-none-any.whl
+python -m pip check
+```
