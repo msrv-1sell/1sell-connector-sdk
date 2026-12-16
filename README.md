@@ -1,6 +1,6 @@
 # 1sell Connector SDK 0.1.1
 
-[MIT license](LICENSE)
+[MIT license](LICENSE) · [Русский](README.ru.md)
 
 Python client for Core HTTP API 0.1.37 and Connector API 1. The SDK vendors the
 MIT-licensed public Core `scripts/connector_client.py` from commit
