@@ -1,0 +1,18 @@
+{
+  "schema": "1sell.local-checkout-install.v1",
+  "scope": "synthetic-only",
+  "package": {
+    "distribution": "onesell-merchant-delivery",
+    "version": "0.1.0.dev1",
+    "filename": "onesell_merchant_delivery-0.1.0.dev1-py3-none-any.whl",
+    "sha256": "4a0aacc29c017a29d43e5ad01ae855ab4dd45d9e09198d76d69558467a741dd3",
+    "group": "onesell.checkout.shipping.v1",
+    "entry_point": "merchant-delivery"
+  },
+  "core_environment_example": {
+    "CHECKOUT_ADAPTERS_V1": "1",
+    "CHECKOUT_ADAPTERS_V1_INSTALLED": "shipping:merchant-delivery@0.1.0.dev1",
+    "CHECKOUT_ADAPTERS_V1_SHOPS": "{\"merchant-fixture\":[\"shipping:merchant-delivery\"]}",
+    "CHECKOUT_ADAPTERS_V1_CURRENCY_SCALES": "{\"RUB\":2,\"EUR\":2,\"JPY\":0}"
+  }
+}

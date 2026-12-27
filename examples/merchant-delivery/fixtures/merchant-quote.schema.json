@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "checkout-adapter/v1 shipping.merchant-quote candidate",
+  "$defs": {
+    "money": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["currency", "minor_units"],
+      "properties": {
+        "currency": {"type": "string", "pattern": "^[A-Z]{3}$"},
+        "minor_units": {"type": "integer", "minimum": 0, "maximum": 999999999999}
+      }
+    },
+    "settings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["zone-locality", "fee-minor-units", "min-days", "max-days"],
+      "properties": {
+        "zone-locality": {"type": "string", "minLength": 1, "maxLength": 128},
+        "fee-minor-units": {"type": "integer", "minimum": 0, "maximum": 2147483647},
+        "free-from-minor-units": {"type": "integer", "minimum": 0, "maximum": 2147483647},
+        "min-days": {"type": "integer", "minimum": 0, "maximum": 365},
+        "max-days": {"type": "integer", "minimum": 0, "maximum": 365}
+      }
+    },
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["method_id", "subtotal_money", "destination"],
+      "properties": {
+        "method_id": {"const": "door"},
+        "subtotal_money": {"$ref": "#/$defs/money"},
+        "destination": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["country", "locality"],
+          "properties": {
+            "country": {"type": "string", "pattern": "^[A-Z]{2}$"},
+            "locality": {"type": "string", "minLength": 1, "maxLength": 128}
+          }
+        }
+      }
+    },
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["quote_ref", "money", "expires_at", "eta", "points"],
+      "properties": {
+        "quote_ref": {"type": "string", "pattern": "^merchant-[a-f0-9]{32}$"},
+        "money": {"$ref": "#/$defs/money"},
+        "expires_at": {"type": "string", "format": "date-time"},
+        "eta": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["min_days", "max_days"],
+          "properties": {
+            "min_days": {"type": "integer", "minimum": 0, "maximum": 365},
+            "max_days": {"type": "integer", "minimum": 0, "maximum": 365}
+          }
+        },
+        "points": {"type": "array", "maxItems": 0}
+      }
+    }
+  }
+}

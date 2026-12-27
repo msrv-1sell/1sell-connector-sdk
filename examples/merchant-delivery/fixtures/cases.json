@@ -1,0 +1,183 @@
+{
+  "profiles": {
+    "rub": {
+      "tenant_id": "merchant-fixture",
+      "profile_id": "10000000-0000-4000-8000-000000000001",
+      "profile_version": "10000000-0000-4000-8000-000000000002",
+      "country": "RU",
+      "currency": "RUB",
+      "settings": {
+        "zone-locality": "Новосибирск",
+        "fee-minor-units": 42599,
+        "free-from-minor-units": 150000,
+        "min-days": 1,
+        "max-days": 2
+      },
+      "secrets": {}
+    },
+    "jpy": {
+      "tenant_id": "merchant-fixture",
+      "profile_id": "10000000-0000-4000-8000-000000000003",
+      "profile_version": "10000000-0000-4000-8000-000000000004",
+      "country": "JP",
+      "currency": "JPY",
+      "settings": {
+        "zone-locality": "東京",
+        "fee-minor-units": 120,
+        "free-from-minor-units": 2000,
+        "min-days": 1,
+        "max-days": 2
+      },
+      "secrets": {}
+    }
+  },
+  "catalog": {
+    "shipping_choice": {
+      "address_source": "saved_account"
+    },
+    "currency_scales": {
+      "RUB": 2,
+      "EUR": 2,
+      "JPY": 0
+    }
+  },
+  "cases": [
+    {
+      "name": "rub-below-threshold",
+      "profile": "rub",
+      "request": {
+        "method_id": "door",
+        "subtotal_money": {
+          "currency": "RUB",
+          "minor_units": 149999
+        },
+        "destination": {
+          "country": "RU",
+          "locality": "Новосибирск"
+        }
+      },
+      "money": {
+        "currency": "RUB",
+        "minor_units": 42599,
+        "scale": 2
+      },
+      "total_minor_units": 192598
+    },
+    {
+      "name": "rub-exactly-at-threshold",
+      "profile": "rub",
+      "request": {
+        "method_id": "door",
+        "subtotal_money": {
+          "currency": "RUB",
+          "minor_units": 150000
+        },
+        "destination": {
+          "country": "RU",
+          "locality": "Новосибирск"
+        }
+      },
+      "money": {
+        "currency": "RUB",
+        "minor_units": 0,
+        "scale": 2
+      },
+      "total_minor_units": 150000
+    },
+    {
+      "name": "rub-above-threshold",
+      "profile": "rub",
+      "request": {
+        "method_id": "door",
+        "subtotal_money": {
+          "currency": "RUB",
+          "minor_units": 150001
+        },
+        "destination": {
+          "country": "RU",
+          "locality": "Новосибирск"
+        }
+      },
+      "money": {
+        "currency": "RUB",
+        "minor_units": 0,
+        "scale": 2
+      },
+      "total_minor_units": 150001
+    },
+    {
+      "name": "jpy-paid",
+      "profile": "jpy",
+      "request": {
+        "method_id": "door",
+        "subtotal_money": {
+          "currency": "JPY",
+          "minor_units": 1200
+        },
+        "destination": {
+          "country": "JP",
+          "locality": "東京"
+        }
+      },
+      "money": {
+        "currency": "JPY",
+        "minor_units": 120,
+        "scale": 0
+      },
+      "total_minor_units": 1320
+    },
+    {
+      "name": "jpy-free",
+      "profile": "jpy",
+      "request": {
+        "method_id": "door",
+        "subtotal_money": {
+          "currency": "JPY",
+          "minor_units": 2000
+        },
+        "destination": {
+          "country": "JP",
+          "locality": "東京"
+        }
+      },
+      "money": {
+        "currency": "JPY",
+        "minor_units": 0,
+        "scale": 0
+      },
+      "total_minor_units": 2000
+    },
+    {
+      "name": "wrong-locality-even-when-free",
+      "profile": "rub",
+      "request": {
+        "method_id": "door",
+        "subtotal_money": {
+          "currency": "RUB",
+          "minor_units": 150000
+        },
+        "destination": {
+          "country": "RU",
+          "locality": "Томск"
+        }
+      },
+      "error": "shipping_destination_out_of_zone"
+    },
+    {
+      "name": "wrong-country",
+      "profile": "rub",
+      "request": {
+        "method_id": "door",
+        "subtotal_money": {
+          "currency": "RUB",
+          "minor_units": 150000
+        },
+        "destination": {
+          "country": "DE",
+          "locality": "Новосибирск"
+        }
+      },
+      "error": "shipping_destination_out_of_zone"
+    }
+  ]
+}

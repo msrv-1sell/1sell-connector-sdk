@@ -1,0 +1,67 @@
+{
+  "schema": "1sell.checkout-settings-ui.v1",
+  "adapter_id": "merchant-delivery",
+  "adapter_version": "0.1.0.dev1",
+  "fields": {
+    "zone-locality": {
+      "type": "text",
+      "wire_type": "text",
+      "label": {"ru": "Город доставки", "en": "Delivery locality"},
+      "help": {
+        "ru": "Укажите город как в сохранённом адресе покупателя. Страна берётся из профиля.",
+        "en": "Use the locality from the buyer’s saved address. The profile supplies the country."
+      },
+      "required": true,
+      "min_length": 1,
+      "max_length": 128
+    },
+    "fee-minor-units": {
+      "type": "money",
+      "wire_type": "integer",
+      "depends_on": "currency",
+      "scale_field": "currency_scales",
+      "unit": "minor_units",
+      "label": {"ru": "Фиксированная стоимость доставки", "en": "Fixed delivery fee"},
+      "help": {
+        "ru": "Целая сумма в минимальных единицах валюты профиля. Ноль означает бесплатную доставку.",
+        "en": "Enter a whole number in the profile currency’s minor units. Zero means free delivery."
+      },
+      "required": true,
+      "minimum": 0,
+      "maximum": 2147483647
+    },
+    "free-from-minor-units": {
+      "type": "money",
+      "wire_type": "integer",
+      "depends_on": "currency",
+      "scale_field": "currency_scales",
+      "unit": "minor_units",
+      "label": {"ru": "Порог бесплатной доставки", "en": "Free-delivery threshold"},
+      "help": {
+        "ru": "Доставка бесплатна с этой суммы товаров включительно. Оставьте поле пустым, чтобы порог не применялся.",
+        "en": "Delivery is free from this goods subtotal, inclusive. Leave it empty to disable the threshold."
+      },
+      "required": false,
+      "minimum": 0,
+      "maximum": 2147483647
+    },
+    "min-days": {
+      "type": "integer",
+      "wire_type": "integer",
+      "label": {"ru": "Минимальный срок в днях", "en": "Minimum delivery days"},
+      "help": {"ru": "0 означает доставку в тот же день.", "en": "Use 0 for same-day delivery."},
+      "required": true,
+      "minimum": 0,
+      "maximum": 365
+    },
+    "max-days": {
+      "type": "integer",
+      "wire_type": "integer",
+      "label": {"ru": "Максимальный срок в днях", "en": "Maximum delivery days"},
+      "help": {"ru": "Укажите срок не меньше минимального.", "en": "Enter at least the minimum delivery days."},
+      "required": true,
+      "minimum": 0,
+      "maximum": 365
+    }
+  }
+}
