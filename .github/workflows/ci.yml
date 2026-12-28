@@ -42,3 +42,36 @@ jobs:
           sudo -n unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- \
             "$python" -B "examples/$CHECKOUT_EXAMPLE/tools/reproduce.py" \
             --out "$RUNNER_TEMP/checkout-examples/$CHECKOUT_EXAMPLE"
+
+  checkout-fiscal-fixture:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.11'
+      - name: Install build and test dependencies
+        run: |
+          python -m pip install --only-binary=:all: setuptools==79.0.1 pytest==9.2.0
+      - name: Verify the installed synthetic fiscal adapter offline
+        env:
+          FIXTURE_SHA256: b80cbcf9e76fcda2447e8c6ec4823fc8cc197cc7120924f92bb7c3ebbcbc337f
+        run: |
+          python=$(command -v python)
+          sudo -n unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- \
+            bash -euo pipefail -c '
+              umask 077
+              export SOURCE_DATE_EPOCH=1798340000 PYTHONHASHSEED=0 PIP_NO_INDEX=1
+              example=tests/fixtures/checkout_fiscal_v1
+              cd "$1"
+              cp -R "$example" "$2/source"
+              find "$2/source" -type f -exec chmod 600 {} +
+              "$3" -m pip wheel --no-build-isolation --no-index --no-deps --wheel-dir "$2/wheels" "$2/source"
+              wheel=onesell_fixture_fiscal-1.0.0-py3-none-any.whl
+              printf "%s  %s\n" "$4" "$2/wheels/$wheel" | sha256sum --strict -c -
+              "$3" -m pip install --no-index --no-deps "$2/wheels/$wheel"
+              "$3" -m pip check
+              "$3" -I -m pytest -q --import-mode=importlib "$example/tests"
+            ' -- "$GITHUB_WORKSPACE" "$RUNNER_TEMP" "$python" "$FIXTURE_SHA256"

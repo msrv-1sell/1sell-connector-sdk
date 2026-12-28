@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "onesell-fixture-fiscal"
+version = "1.0.0"
+description = "Synthetic neutral checkout fiscal document provider for offline tests"
+requires-python = ">=3.11"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[project.entry-points."onesell.checkout.payment.v1"]
+fixture-fiscal = "onesell_fixture_fiscal:factory"
