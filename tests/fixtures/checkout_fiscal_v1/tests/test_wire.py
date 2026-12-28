@@ -26,12 +26,13 @@ def snapshot(document, purpose, value):
 def factory(tmp_path, monkeypatch):
     monkeypatch.setenv("ONESELL_FISCAL_FIXTURE_DB", str(tmp_path / "authority.sqlite3"))
     point, = entry_points(group="onesell.checkout.payment.v1", name="fixture-fiscal")
-    assert point.dist.version == "1.0.0"
+    assert point.dist.version == "1.0.1"
     return point.load()
 
 
 def test_neutral_payment_refund_settlement_and_lookup_across_instances(factory, tmp_path):
     adapter = factory()
+    assert "payment.fiscal-delivery-observation" in adapter.manifest()["capabilities"]
     assert adapter.fiscal_policy(CONTEXT["settings"]) == {"mode":"prepayment_and_settlement"}
     base = {"order_id":"order-a", "money":{"currency":"EUR","minor_units":1230}}
     payment = {**base, "operation_id":PAYMENT, "method_id":"test"}
@@ -40,7 +41,7 @@ def test_neutral_payment_refund_settlement_and_lookup_across_instances(factory, 
     observed = factory().lookup_payment(CONTEXT, {**payment, "fiscal_document_id":SALE, "external_id":result["external_id"]})
     assert observed["fiscal_document"]["delivery_status"] == "delivered"
     source = {"payment_operation_id":PAYMENT,"payment_external_id":result["external_id"]}
-    settlement = {**base, **source, "operation_id":SETTLEMENT, "fiscal_document_id":SETTLEMENT}
+    settlement = {**base, **source, "operation_id":SETTLEMENT, "fiscal_document_id":SETTLEMENT, "payment_money":base["money"]}
     issue = {**settlement, "fiscal":snapshot(SETTLEMENT,"settlement","12.30")}
     receipt = factory().issue_fiscal_document(CONTEXT, issue)
     assert receipt == factory().issue_fiscal_document(CONTEXT, issue)

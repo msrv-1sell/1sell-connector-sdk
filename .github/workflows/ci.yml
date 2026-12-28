@@ -57,7 +57,7 @@ jobs:
           python -m pip install --only-binary=:all: setuptools==79.0.1 pytest==9.2.0
       - name: Verify the installed synthetic fiscal adapter offline
         env:
-          FIXTURE_SHA256: b80cbcf9e76fcda2447e8c6ec4823fc8cc197cc7120924f92bb7c3ebbcbc337f
+          FIXTURE_SHA256: d43633139093d1ff747ad7f4460d8b1a3bba812100a31d568a782ace400480bf
         run: |
           python=$(command -v python)
           sudo -n unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- \
@@ -69,7 +69,7 @@ jobs:
               cp -R "$example" "$2/source"
               find "$2/source" -type f -exec chmod 600 {} +
               "$3" -m pip wheel --no-build-isolation --no-index --no-deps --wheel-dir "$2/wheels" "$2/source"
-              wheel=onesell_fixture_fiscal-1.0.0-py3-none-any.whl
+              wheel=onesell_fixture_fiscal-1.0.1-py3-none-any.whl
               printf "%s  %s\n" "$4" "$2/wheels/$wheel" | sha256sum --strict -c -
               "$3" -m pip install --no-index --no-deps "$2/wheels/$wheel"
               "$3" -m pip check

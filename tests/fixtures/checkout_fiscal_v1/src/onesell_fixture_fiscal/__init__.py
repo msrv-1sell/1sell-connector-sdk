@@ -12,11 +12,12 @@ class FiscalFixture:
     def manifest(self):
         return {
             "contract": "checkout-adapter/v1", "kind": "payment", "mode": "test",
-            "adapter_id": "fixture-fiscal", "adapter_version": "1.0.0", "title": "Synthetic fiscal authority",
+            "adapter_id": "fixture-fiscal", "adapter_version": "1.0.1", "title": "Synthetic fiscal authority",
             "countries": ["DE"], "currencies": ["EUR"],
             "methods": [{"id": "test", "title": "Synthetic payment"}],
             "capabilities": ["payment.minor-units", "payment.start", "payment.lookup", "payment.refund",
-                             "payment.partial-refund", "payment.fiscal-documents", "payment.fiscal-settlement"],
+                             "payment.partial-refund", "payment.fiscal-documents", "payment.fiscal-settlement",
+                             "payment.fiscal-delivery-observation"],
             "fields": [{"id": "fiscal-mode", "title": "Synthetic fiscal mode", "type": "select", "required": True,
                         "values": ["off", "sale", "prepayment_and_settlement"]}],
         }
@@ -67,9 +68,15 @@ class FiscalFixture:
         document = (fiscal or {}).get("document_id") if create else request.get("fiscal_document_id")
         if typ == "settlement" and (mode != "prepayment_and_settlement" or document != request["operation_id"]):
             raise ValueError("fixture_settlement_invalid")
+        if typ == "settlement":
+            original = request.get("payment_money")
+            if (not isinstance(original, dict) or set(original) != {"currency", "minor_units"}
+                    or original["currency"] != money["currency"] or type(original["minor_units"]) is not int
+                    or original["minor_units"] < money["minor_units"]):
+                raise ValueError("fixture_settlement_invalid")
         key = json.dumps(scope, sort_keys=True, separators=(",", ":"))
         external = "fixture-" + sha256(key.encode()).hexdigest()[:32]
-        snapshot = {name: request[name] for name in ("order_id", "money", "payment_operation_id",
+        snapshot = {name: request[name] for name in ("order_id", "money", "payment_money", "payment_operation_id",
                     "payment_external_id") if name in request}
         binding = sha256(json.dumps(snapshot, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
         digest = sha256(json.dumps(fiscal, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
