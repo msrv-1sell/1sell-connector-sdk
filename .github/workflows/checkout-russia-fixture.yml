@@ -1,0 +1,30 @@
+name: Synthetic checkout Russia fixture
+
+on:
+  push:
+    paths:
+      - tests/fixtures/checkout_russia_v1/**
+      - .github/workflows/checkout-russia-fixture.yml
+  pull_request:
+    paths:
+      - tests/fixtures/checkout_russia_v1/**
+      - .github/workflows/checkout-russia-fixture.yml
+
+permissions:
+  contents: read
+
+jobs:
+  provider-fixture:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: tests/fixtures/checkout_russia_v1
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.11'
+      - run: python -m unittest -v test_simulator_contract
+      - run: bash -n replay.sh
